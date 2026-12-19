@@ -1,0 +1,73 @@
+---
+title: Kaza ve Olay Analizleri
+sidebar_position: 0
+slug: /
+description: "Yazılımla ilişkili uçak kazalarının resmî soruşturma raporlarına dayanan Türkçe analizleri: ne oldu, yazılımın rolü neydi, hangi savunma katmanı eksikti."
+---
+
+# Kaza ve Olay Analizleri
+
+Bu bölüm, yazılımın ya da yazılım yoğun bir sistemin olay zincirinde payı bulunan uçak
+kazalarını ve olaylarını, soruşturma makamlarının yayımladığı nihai raporlara dayanarak
+inceler. Her sayfa aynı üç soruya yanıt arar: ne oldu, yazılımın rolü neydi ve hangi
+savunma katmanı eksikti.
+
+[Kitap](/kitap) süreçleri anlatır; kazalar o süreçlerin neden var olduğunu gösterir. Bir
+gereksinimin neden gürbüzlük (robustness) koşulu taşıması gerektiği ya da bir arıza
+durumunun (failure condition) sınıflandırmasının neden bu kadar tartışıldığı, gerçek bir
+uçuşun son dakikaları üzerinden okunduğunda başka türlü anlaşılır.
+
+## Hangi vakalar yer alır?
+
+- **Nihai raporu yayımlanmış olanlar.** Soruşturması süren ya da raporu kamuya açık olmayan
+  vakalar yer almaz.
+- **Yazılımla ilişkili olanlar.** Yazılımın, yazılım yoğun bir sistemin ya da konfigürasyon
+  verisinin olay zincirinde payı vardır. Çoğu vakada yazılım "bozuk" değildir; kendi
+  gereksinimine uygun çalışır ve asıl soru o gereksinimin nereden geldiğidir.
+- **Yalnızca kazalar değil.** Can kaybı olmadan atlatılan ciddi olaylar ve bir uçuşa
+  elverişlilik direktifiyle kapanan sorunlar da en az kazalar kadar öğreticidir.
+
+## Yöntem
+
+1. **Birincil kaynak rapordur.** Olgular soruşturma makamının nihai raporundan alınır ve
+   raporun bölüm numarasıyla verilir: metindeki "(§5.4)" gibi işaretler raporun o bölümünü
+   gösterir. Rapor her sayfanın sonunda bağlantısıyla yer alır; okur her iddiayı kaynağından
+   denetleyebilir.
+2. **Rapor ile yorum ayrı tutulur.** Raporun bulguları bir başlıkta, sitenin mühendislik
+   yorumu başka bir başlıkta durur. Yorum bölümü açıkça işaretlenir.
+3. **Kusur aranmaz.** Kaza soruşturmasının amacı sorumluluk dağıtmak değil, aynı olayın
+   yinelenmesini önlemektir; bu sayfalar da aynı yaklaşımı izler. Olaya karışan kişilerin
+   adı yazılmaz; "kaptan", "ikinci pilot", "kontrolör" denir.
+4. **"Şu yapılsaydı olmazdı" denmez.** Kazalar tek bir nedene indirgenemez ve sonradan
+   bakıldığında her şey olduğundan daha açık görünür. Bunun yerine şu sorulur: hangi savunma
+   katmanı eksikti ve bugünkü geliştirme sürecinde bunun karşılığı nedir?
+5. **Metin ve şekiller özgündür.** Rapordan çeviri ya da uzun alıntı yapılmaz; şekiller
+   yeniden çizilir.
+
+## Bir analiz sayfası nasıl okunur?
+
+| Bölüm | İçerik |
+|----|----|
+| Künye | Tarih, uçak, soruşturma makamı ve rapor bağlantısı |
+| Kısaca | Vakanın birkaç cümlelik özeti |
+| Ne oldu? | Olay akışı, zaman çizelgesiyle |
+| Sistem nasıl çalışıyordu? | İlgili sistemin ve yazılım mantığının anlatımı |
+| Yazılımın rolü | Yazılım tasarlandığı gibi mi çalıştı? Soruşturmanın testleri ve sitenin çözümlemesi |
+| Raporun bulguları | Soruşturma makamının sonuçları, tavsiyeleri ve tarafların itirazları |
+| Kazadan sonra | Soruşturma sürerken alınan önlemler ve rapordan sonraki gelişmeler |
+| Hangi savunma katmanı eksikti? | Sitenin yorumu: kitap bölümleriyle eşleştirilmiş dersler |
+| Kaynaklar | Rapor ve diğer birincil belgeler |
+
+## Yayımlanan analizler
+
+| Vaka | Yıl | Uçak | Öne çıkan konu |
+|----|----|----|----|
+| [THY 1951, Amsterdam](./01-thy-1951-amsterdam-2009.mdx) | 2009 | Boeing 737-800 | Geçerli sayılan hatalı sensör verisi ve tek kaynağa dayanan mod mantığı |
+
+## Düzeltme ve öneri
+
+Bu sayfalarda bir olgu hatası görürseniz lütfen
+[hata bildirimi](https://github.com/Mavrikant/aviyonikyazilim/issues/new/choose) açın ya da
+[İletişim](/iletisim) sayfasındaki yollardan birini kullanın; raporun ilgili bölümünü
+belirtmeniz düzeltmeyi hızlandırır. İncelenmesini istediğiniz bir vaka varsa aynı yoldan
+önerebilirsiniz.

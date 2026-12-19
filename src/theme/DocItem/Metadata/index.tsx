@@ -6,14 +6,17 @@ import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import Metadata from '@theme-original/DocItem/Metadata';
 
 // Wrap swizzle: özgün DocItem/Metadata çıktısı (başlık, açıklama, og:*) olduğu gibi
-// korunur; kitap sayfalarına schema.org JSON-LD eklenir.
+// korunur; kitap ve kaza analizi sayfalarına schema.org JSON-LD eklenir.
 //
-// Yalnızca kitap (docs eklentisi routeBasePath: 'kitap') işaretlenir. Kütüphane ve araçlar
-// sayfaları üçüncü taraf kitap önerileri / simülatörlerdir; Book, Review veya Product
-// olarak işaretlenmez.
+// Yalnızca özgün yazı niteliğindeki iki bölüm işaretlenir: kitap (routeBasePath: 'kitap')
+// ve kaza analizleri (routeBasePath: 'kaza-analizleri'). Kütüphane ve araçlar sayfaları
+// üçüncü taraf kitap önerileri / simülatörlerdir; Book, Review veya Product olarak
+// işaretlenmez.
 
 // Kitabın yol kökü; docusaurus.config.ts içindeki docs `routeBasePath: 'kitap'` ile aynıdır.
 const BOOK_PATH = '/kitap';
+// Kaza analizlerinin yol kökü; aynı adlı docs eklentisinin `routeBasePath` değeriyle aynıdır.
+const ANALYSES_PATH = '/kaza-analizleri';
 // docusaurus.config.ts `themeConfig.image` ile aynı dosya.
 const SOCIAL_CARD_PATH = '/img/social-card.png';
 const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
@@ -43,11 +46,14 @@ function DocStructuredData(): ReactNode {
   const {permalink, title, description, lastUpdatedAt} = metadata;
 
   const bookPath = useBaseUrl(BOOK_PATH);
+  const analysesPath = useBaseUrl(ANALYSES_PATH);
   const imageUrl = useBaseUrl(SOCIAL_CARD_PATH, {absolute: true});
 
   const path = permalink.replace(/\/+$/, '');
   const isBookIndex = path === bookPath;
-  if (!isBookIndex && !path.startsWith(`${bookPath}/`)) {
+  const isBookPage = isBookIndex || path.startsWith(`${bookPath}/`);
+  const isAnalysisPage = path === analysesPath || path.startsWith(`${analysesPath}/`);
+  if (!isBookPage && !isAnalysisPage) {
     return null;
   }
 
@@ -78,8 +84,9 @@ function DocStructuredData(): ReactNode {
     author,
     publisher,
     // Kitabın tam tanımı yalnızca /kitap sayfasındadır; burada @id ile birlikte tür ve adres
-    // verilir ki başvuru tek başına okunduğunda da anlamlı olsun.
-    isPartOf: {'@type': 'Book', '@id': bookId, url: bookUrl},
+    // verilir ki başvuru tek başına okunduğunda da anlamlı olsun. Kaza analizleri kitabın
+    // parçası değildir.
+    ...(isBookPage ? {isPartOf: {'@type': 'Book', '@id': bookId, url: bookUrl}} : {}),
     license: LICENSE_URL,
   };
 

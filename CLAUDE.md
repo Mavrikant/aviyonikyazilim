@@ -7,13 +7,16 @@ Gelecekteki tüm AI oturumları bu rehbere uymalıdır.
 
 ## Proje tanımı
 
-Türkçe bir aviyonik yazılım / test / sertifikasyon sitesi. İki ana içerik türü:
+Türkçe bir aviyonik yazılım / test / sertifikasyon sitesi. Ana içerik türleri:
 
 1. **Blog** (`blog/`) — teknik yazılar (aviyonik protokoller, DO-178C konuları vb.).
 2. **Kitap** (`kitap/`) — DO-178C ekseninde emniyet-kritik aviyonik yazılım üzerine,
    bölümleri hâlen yazılmakta olan özgün bir kitap.
 3. **Kütüphane** (`kutuphane/`) — alandaki kitaplara/dokümanlara küratörlü öneri
    sayfaları (ikinci docs plugin örneği, routeBasePath: /kutuphane).
+4. **Kaza analizleri** (`kaza-analizleri/`) — yazılımla ilişkili uçak kazalarının ve
+   olaylarının resmî soruşturma raporlarına dayanan analizleri (routeBasePath:
+   /kaza-analizleri).
 
 ## Klasör yapısı
 
@@ -35,6 +38,10 @@ kutuphane/                Kütüphane docs içeriği (routeBasePath: /kutuphane)
   index.mdx               Giriş + seçim ölçütleri + kitap öneri CTA'sı (Eposta bileşeni)
   01-sertifikasyon/ …     Kategoriler; kitap başına NN-slug.mdx sayfası (künye: <Kunye>)
 sidebarsKutuphane.ts      kutuphaneSidebar (otomatik üretilir)
+kaza-analizleri/          Kaza ve olay analizleri (routeBasePath: /kaza-analizleri)
+  index.mdx               Giriş: seçim ölçütleri, yöntem, sayfa düzeni, yayımlanan analizler tablosu
+  NN-slug.mdx             Vaka başına bir sayfa (ör. 01-thy-1951-amsterdam-2009.mdx)
+sidebarsKazaAnalizleri.ts kazaAnalizleriSidebar (otomatik üretilir)
 araclar/                  Tarayıcıda çalışan araçlar (routeBasePath: /araclar); giriş sayfası katalogdur
 src/components/AracKatalogu/  Araçlar giriş sayfasındaki katalog (araclarSidebar'dan üretilir)
 src/components/KontrolListesi/  "CSV olarak indir" düğmeleri: Ek F maddeleri (ListeIndir) ve soru
@@ -68,7 +75,7 @@ plugins/meta-description.ts  description yoksa ilk paragraftan meta açıklamas�
 plugins/remark-lcp-image.ts  Sayfa başındaki ilk görseli eager + fetchpriority=high yapar
 plugins/font-preload.ts   Build sonrası HTML geçişi: IBM Plex Sans preload + gizli SVG deposu sınıfı;
                           meta açıklaması olmayan sayfada derlemeyi durdurur
-plugins/llms-txt.ts       Build sonrası llms.txt üretir (kitap, blog, kütüphane, araçlar)
+plugins/llms-txt.ts       Build sonrası llms.txt üretir (kitap, blog, kaza analizleri, kütüphane, araçlar)
 plugins/kitap-pdf.ts      Kitap PDF'inin sayfa listesini (manifest) üretir; PDF adresi buradadır
 plugins/sentry-kaynak-haritasi.ts  Yalnızca deploy.yml'de: istemci paketlerinin gizli kaynak haritaları
                           (Sentry'ye yüklenir, yayına girmez)
@@ -199,6 +206,9 @@ geçirilmiştir, blog, araçlar ve kütüphanedeki eski kullanımlar sayfa düze
 | single event upset (SEU) | tek olay bozulması |
 | fail-safe, interlock, rate limiter, thrust reverser | arıza emniyetli, emniyet kilitlemesi, oran sınırlayıcı, itki ters çevirici |
 | localizer (LOC), glide path / glide slope (GP/GS), glide path açısı (GP açısı) | yön verici, süzülüş yolu, süzülüş açısı |
+| autothrottle, retard flare modu | otomatik gaz, gaz kesme kipi |
+| stall, stick shaker | perdövites, lövye titreticisi |
+| FMA (flight mode annunciation) | uçuş kipi göstergesi, kip göstergesi |
 | fuzzing, root of trust, jamming, spoofing | bulanık test, güven kökü, karıştırma, aldatma |
 | fly-by-wire | telle uçuş, telle kumanda |
 | transponder | cevaplayıcı, yanıtlayıcı |
@@ -424,6 +434,18 @@ Türkçesi yerleşik olduğu için İngilizcesi yazılmaz; ilk geçtiği yerde p
 | ataletsel seyrüsefer sistemi | inertial navigation system (INS) |
 | uçuş yönetim sistemi | flight management system (FMS) |
 | birincil uçuş göstergesi | primary flight display (PFD) |
+| radyo altimetre / radyo yüksekliği | radio altimeter / radio height |
+| uçuş kontrol bilgisayarı | flight control computer (FCC) |
+| gaz kolu / rölanti | thrust lever / idle |
+| pas geçme | go-around |
+| stabilize yaklaşma | stabilised approach |
+| aletli iniş sistemi | instrument landing system (ILS) |
+| karşılaştırıcı | comparator |
+| makullük denetimi | reasonableness check |
+| emniyet pilotu | safety pilot |
+| gözetim altında hat uçuşu | line flying under supervision (LIFUS) |
+| uçuşa elverişlilik direktifi | airworthiness directive (AD) |
+| soruşturma makamı / nihai rapor | (accident) investigation authority / final report |
 | trafik uyarı ve çarpışma önleme sistemi | traffic alert and collision avoidance system (TCAS) |
 | arazi uyarı sistemi | terrain awareness and warning system (TAWS) |
 | (ekranlı) bükümlü çift kablo / ekran | (shielded) twisted pair / shield |
@@ -589,6 +611,41 @@ Uçuşa elverişlilik güvenliğinde security perimeter anlamında "güvenlik ç
 - Kitap önerileri `kutuphane/index.mdx` içindeki CTA ile e-posta üzerinden alınır.
   E-posta adresi sayfaya **düz metin ya da `mailto:` olarak yazılmaz**; `<Eposta>`
   bileşeni kullanılır (bkz. "Performans ve arama motoru").
+
+## Kaza analizi sayfası kuralları
+
+- **Yalnızca nihai raporu yayımlanmış vakalar** yazılır; soruşturması süren ya da raporu
+  kamuya açık olmayan vaka (askerî soruşturmalar dâhil) alınmaz. Vaka seçimi depo sahibinin
+  kararıdır.
+- **Birincil kaynak soruşturma makamının nihai raporudur.** Her olgu raporun bölüm
+  numarasıyla verilir: `(§5.4)`, ek için `(Ek Q)`. Raporda olmayan olgu yazılmaz; hafızadan
+  ya da ikincil kaynaktan (haber, Vikipedi) ayrıntı eklenmez. Rapor sonrası gelişmeler
+  yalnızca resmî kaynağa (soruşturma kurulu, otorite, üretici) bağlantıyla yazılır.
+- **Rapor ile yorum ayrı başlıklardadır.** "Raporun bulguları" kurulun dediğidir; "Hangi
+  savunma katmanı eksikti?" sitenin yorumudur ve `:::note[Bu bölüm sitenin yorumudur]`
+  kutusuyla başlar. Kurulun yargısı aktarılırken özne belli olur ("kurula göre").
+- **Olaya karışan kişilerin adı yazılmaz, kusur atfedilmez**; "kaptan", "ikinci pilot",
+  "kontrolör" denir. Raporun ihtiyat kipi ("büyük olasılıkla", "işaret eder") korunur;
+  kurulun her tarafa ilişkin tespitleri (lehte olanlar dâhil) raporun dengesiyle aktarılır.
+  "Şu yapılsaydı kaza olmazdı" kalıbı kullanılmaz; bunun yerine eksik savunma katmanı ve
+  bugünkü süreçteki karşılığı anlatılır.
+- **Rapordan çeviri ya da uzun alıntı yapılmaz**; rapor şekli, fotoğrafı ve haber görseli
+  kullanılmaz. Şekiller Mermaid ile (dar ekranda okunması için `flowchart TD`) yeniden
+  çizilir; zaman çizelgesi tablo olarak verilir.
+- **Sayfa düzeni sabittir** (başlıklar bu sırayla): giriş paragrafı ve kaynak notu, künye
+  tablosu (yalnızca olgu; yorum satırı konmaz), `Kısaca`, `Ne oldu?`, `Sistem nasıl
+  çalışıyordu?`, `Yazılımın rolü`, `Raporun bulguları`, `Kazadan sonra`, `Hangi savunma
+  katmanı eksikti?`, `Kaynaklar`. `Yazılımın rolü` içinde raporun testleri ile sitenin
+  çözümlemesi ayrı alt başlıklardadır.
+  `description` elle yazılır; `title` site adı ekiyle ~60 karakteri aşmaz.
+- Kod örneği verilirse başına "temsilî koddur; gerçek uçuş yazılımı değildir" notu ve
+  dayandığı rapor bölümleri yazılır.
+- "Hangi savunma katmanı eksikti?" tablosu her satırda ilgili kitap bölümüne (başlık
+  çapasıyla) ya da araca bağlanır.
+- Yeni analiz eklenince `kaza-analizleri/index.mdx` içindeki "Yayımlanan analizler" tablosuna
+  bir satır eklenir (tablo elle tutulur).
+- Yayımlamadan önce sayfadaki her sayı, saat ve yargı rapor metniyle karşılaştırılır; rapor
+  PDF'i depoya konmaz.
 
 ## Ana sayfa
 
@@ -875,7 +932,8 @@ yine de yeni sayfalar `.mdx` uzantısıyla açılır.
   (`kitap/index.mdx`) "Aviyonik Yazılım topluluğu"dur. Blog yazılarında `author` meta etiketi
   yazının kendi yazarlarını (`authors.yml`) gösterir (`src/theme/BlogPostPage/Metadata/`), böylece
   `article:author` ve `BlogPosting` ile çelişmez. `/kitap` sayfası `Book` ve
-  `TechArticle`, diğer kitap sayfaları `TechArticle` taşır (`src/theme/DocItem/Metadata/`);
+  `TechArticle`, diğer kitap sayfaları ile kaza analizi sayfaları `TechArticle` taşır
+  (`src/theme/DocItem/Metadata/`; kaza analizleri kitabın parçası olarak işaretlenmez);
   kütüphane önerileri `Review`/`Book` olarak işaretlenmez. `BreadcrumbList`
   (`src/theme/DocBreadcrumbs/StructuredData/`) en az iki öğe içerir ve adresleri
   `trailingSlash: false` ayarına uyar.
@@ -895,10 +953,10 @@ yine de yeni sayfalar `.mdx` uzantısıyla açılır.
   içindeki tek geçişe eklenir: Docusaurus `postBuild` kancalarını **paralel** çalıştırdığı
   için aynı dosyaları okuyup yazan ikinci bir eklenti değişikliği sessizce kaybeder.
 - **`llms.txt`** `plugins/llms-txt.ts` ile build sırasında üretilir; elle düzenlenmez.
-  Kitap/blog/kütüphane/araç eklendikçe kendiliğinden güncellenir.
+  Kitap/blog/kaza analizi/kütüphane/araç eklendikçe kendiliğinden güncellenir.
 - **Site içi arama** `@easyops-cn/docusaurus-search-local` ile yapılır: dizin build
   sırasında üretilir (`build/search-index.json`), harici servis yoktur; dil `tr`
-  (Türkçe kök ayırıcı). Kitap, kütüphane, araçlar ve blog dizinlenir; ana sayfa
+  (Türkçe kök ayırıcı). Kitap, kaza analizleri, kütüphane, araçlar ve blog dizinlenir; ana sayfa
   dizinlenmez. Arayüz metinleri `i18n/tr/code.json` içindedir. Eklenti her sayfanın
   başlığını, başlıklarını, `description` ve `keywords` meta etiketlerini ayrı sonuç
   olarak dizinler; bu yüzden **site geneli `keywords` etiketi yalnızca ana sayfadadır**

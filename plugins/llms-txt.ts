@@ -2,13 +2,13 @@
  * llms.txt — build sırasında, dil modelleri ve yapay zekâ tarayıcıları için
  * sitenin düz metin içindekiler dosyasını (`/llms.txt`, llmstxt.org önerisi) üretir.
  *
- * Dosya elle tutulmaz: kitap, blog, kütüphane ve araçlar içeriğinden her
- * build'de baştan yazılır; yeni bölüm, yazı, kitap veya araç eklendiğinde bir
+ * Dosya elle tutulmaz: kitap, blog, kaza analizleri, kütüphane ve araçlar içeriğinden her
+ * build'de baştan yazılır; yeni bölüm, yazı, analiz, kitap veya araç eklendiğinde bir
  * sonraki build'de kendiliğinden yansır, hiçbir zaman elle güncelleme gerektirmez.
  *
  * Yapı: başlık + tek cümlelik özet + kısa tanıtım, ardından her biri
  * `- [Başlık](mutlak adres): açıklama` satırlarından oluşan H2 bölümleri
- * (kitap kısımları, kaynaklar, blog, kütüphane kategorileri, araçlar) ve
+ * (kitap kısımları, kaynaklar, blog, kaza analizleri, kütüphane kategorileri, araçlar) ve
  * atlanabilir bağlantılar için `Optional` bölümü. Sıra kenar çubuklarındaki
  * (blogda yeniden eskiye) sıradır; açıklamalar meta açıklamasıyla aynı alandan
  * (plugins/meta-description.ts) gelir. Gizli (unlisted) ve taslak sayfalar listelenmez.
@@ -203,6 +203,10 @@ export default function llmsTxt(context: LoadContext): Plugin {
       title: 'Kitap',
       groupHeading: (label) => `Kitap — ${partName(label)}`,
     });
+    const accidents = docsSections(getVersion(docs, 'kaza-analizleri'), 'kazaAnalizleriSidebar', {
+      title: 'Kaza ve olay analizleri',
+      flat: true,
+    });
     const library = docsSections(getVersion(docs, 'kutuphane'), 'kutuphaneSidebar', {
       title: 'Kütüphane',
     });
@@ -217,8 +221,9 @@ export default function llmsTxt(context: LoadContext): Plugin {
       `> ${SUMMARY}`,
       '',
       'Site Türkçedir; bir teknik terim ilk kullanıldığı yerde İngilizcesi parantez içinde verilir. ' +
-        'Dört içerik türü vardır: DO-178C ekseninde emniyet-kritik aviyonik yazılım kitabı, ' +
-        'teknik blog yazıları, alandaki kitap ve dokümanlara küratörlü öneriler (kütüphane) ve ' +
+        'Beş içerik türü vardır: DO-178C ekseninde emniyet-kritik aviyonik yazılım kitabı, ' +
+        'teknik blog yazıları, resmî kaza raporlarına dayanan yazılımla ilişkili kaza ve olay ' +
+        'analizleri, alandaki kitap ve dokümanlara küratörlü öneriler (kütüphane) ve ' +
         'tarayıcıda çalışan simülatörler (araçlar). İçerik özgün olarak yazılır; kaynak ' +
         `metinler ve değişiklik geçmişi ${REPO_URL} adresindedir.`,
       '',
@@ -228,7 +233,7 @@ export default function llmsTxt(context: LoadContext): Plugin {
         'paylaşım) geçerlidir.',
     ];
 
-    const sections: Section[] = [...book, blogSection(blog), ...library, ...tools];
+    const sections: Section[] = [...book, blogSection(blog), ...accidents, ...library, ...tools];
     for (const {heading, entries} of sections) {
       lines.push('', `## ${heading}`, '', ...entries.map(renderEntry));
     }
