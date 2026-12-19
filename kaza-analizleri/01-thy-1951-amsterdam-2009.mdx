@@ -1,0 +1,498 @@
+---
+title: "THY 1951 Amsterdam Kazası (2009)"
+sidebar_label: "THY 1951, Amsterdam (2009)"
+sidebar_position: 1
+description: "THY 1951 Amsterdam kazasının (2009) resmî rapora dayanan analizi: hatalı radyo altimetre verisi, autothrottle, yaklaşmanın akışı ve yazılım açısından dersler."
+---
+
+import AracKarti from '@site/src/components/AracKarti';
+import {mcdcIfadesi} from '@site/src/components/McdcAraci/paylasim';
+
+# THY 1951 Amsterdam kazası (2009)
+
+25 Şubat 2009'da Türk Hava Yolları'nın İstanbul–Amsterdam seferini yapan Boeing 737-800'ü,
+Schiphol Havalimanı'na yaklaşırken pist eşiğine yaklaşık 1,5 km kala bir tarlaya düştü;
+uçaktaki 135 kişiden dokuzu hayatını kaybetti. Soruşturma raporu kazayı tek bir nedene
+bağlamaz: hatalı bir radyo altimetre (radio altimeter) değeri autothrottle'ı
+rölantiye (idle) aldırmış, yaklaşmanın veriliş biçimi bunu gizlemiş, stabilize olmayan
+yaklaşma sürdürülmüş, hız kaybı stall uyarısına kadar fark edilmemiş ve uyarıdan
+sonraki kurtarma prosedürü gereği gibi uygulanmamıştır.
+
+Bu sayfa olaya yazılım ve sistem mühendisliği açısından bakar: gerçekte oluşamayacak bir
+yükseklik değeri nasıl "geçerli" sayılıp kullanıldı? Bu, raporun kapsamından dar bir
+mercektir; raporun yaklaşmaya, mürettebata, havayoluna ve gözetime ilişkin tespitleri
+"Raporun bulguları" başlığında özetlenir.
+
+Olgular Hollanda Emniyet Kurulu'nun (Onderzoeksraad voor Veiligheid; Dutch Safety Board)
+Mayıs 2010 tarihli nihai raporuna (final report) dayanır; parantez içindeki § işaretleri
+raporun bölüm numaralarıdır. Amaç kusur aramak değildir; yöntem
+[giriş sayfasında](./index.mdx) anlatılır.
+
+| Künye | |
+|----|----|
+| Tarih | 25 Şubat 2009, 10.26 (Hollanda yerel saati) |
+| Uçuş | TK1951, İstanbul Atatürk → Amsterdam Schiphol |
+| Uçak | Boeing 737-800, TC-JGE (2002'de teslim edildi) |
+| Uçuş evresi | Pist 18R'ye aletli iniş sistemi (instrument landing system, ILS) yaklaşması |
+| Uçaktakiler | 128 yolcu, 7 ekip üyesi (3 pilot, 4 kabin görevlisi) |
+| Can kaybı | 9 kişi (5 yolcu ve üçü pilot olmak üzere 4 ekip üyesi); 120 yaralı |
+| Soruşturma makamı | Hollanda Emniyet Kurulu |
+| Nihai rapor | [Crashed during approach, Boeing 737-800, near Amsterdam Schiphol Airport, 25 February 2009](https://onderzoeksraad.nl/wp-content/uploads/2023/11/rapport_ta_eng_web.pdf) (Mayıs 2010, İngilizce, 228 sayfa) |
+
+## Kısaca
+
+- Sol radyo altimetre yaklaşma sırasında −8 ft gösterdi ve bu değeri kullanılabilir veri
+  olarak bildirdi (§5.2.2).
+- Autothrottle yüksekliği öncelikle sol radyo altimetreden alıyor, sağ sisteme yalnızca
+  sol sistem kendini arızalı bildirirse geçiyordu. Geçiş olmadı; autothrottle uçağın piste
+  değmek üzere olduğu sonucuna vardı ve gazı rölantiye çekti (§2.2.1, §2.2.4, §5.4.2).
+- Devredeki sağ otopilot doğru yükseklik verisiyle glide slope'u izlemeyi sürdürdü. Hız
+  yaklaşık 100 saniye boyunca düştü (§5.7).
+- Hava trafik kontrolünün verdiği baş ve irtifa, glide slope'a üstten girmeyi gerektirdi.
+  Bu durum rölantideki gazı olağan gösterdi ve mürettebatın iş yükünü artırdı (§6).
+- Yaklaşma 1000 ft'te stabilize değildi; kurula göre havayolunun prosedürü pas geçmeyi
+  (go-around) gerektiriyordu (§6).
+- Hız kaybı, stall uyarısı veren stick shaker devreye girene kadar fark edilmedi. Kurula
+  göre ardından kurtarma prosedürü gereği gibi uygulanmadı: gaz kolları tam itkiye
+  uyarıdan dokuz saniye sonra getirildi (§6).
+- Kurulun testlerinde autothrottle, kullanılabilir diye bildirilen hatalı yüksekliğe
+  tasarlandığı gibi tepki verdi (§5.2.7); kurul aynı raporda bu tasarımı emniyetsiz diye
+  niteler (§5.2.5).
+
+## Ne oldu?
+
+Uçuş, gözetim altında hat uçuşuydu (line flying under supervision): sol koltukta aynı
+zamanda öğretmen olan kaptan, sağ koltukta uçağı kullanan ve hat eğitimindeki ikinci pilot,
+arkalarında gözlemci olarak bir emniyet pilotu (safety pilot) vardı. Sağ otopilot ve
+autothrottle kalkıştan beri devredeydi (§2.4).
+
+Sol radyo altimetre, kalkıştan kısa süre sonra hatalı değerler vermeye başlamıştı (§2.4).
+Alçalma sırasında iniş takımı uyarısı birkaç kez çaldı; uyarılar sırasında kaptanın
+göstergesinde −8 ft görünüyordu, ikinci pilotun göstergesi ise sağ sistemden gelen doğru
+değeri gösteriyordu (§2.4, §5.4.1). Kokpit ses kaydındaki sözler, mürettebatın radyo
+altimetrede bir sorun olduğunun farkında olduğuna işaret eder. Kurula göre bu sorunun
+autothrottle'ı etkileyeceğini bilmelerine ise olanak yoktu: ellerindeki el kitaplarında ve
+aldıkları eğitimde bu bağlantı yer almıyordu (§5.4.1).
+
+Hava trafik kontrolü uçağı 2000 ft irtifada, pist eşiğine 5,5 NM (deniz mili; yaklaşık
+10 km) kala localizer sinyaline yönlendirdi. Bu mesafe ve irtifada glide slope'a alışıldığı
+gibi alttan değil, üstten girmek gerekiyordu (§6). Mürettebat bunun için vertical speed (V/S)
+modunu seçip alçalmayı başlattı. Aynı anda FMA (flight mode annunciation) autothrottle modunu
+"RETARD" olarak göstermeye başladı ve gaz kolları (thrust levers) rölantiye gitti (§2.4).
+
+O anda bu durum olağan görünüyordu: uçak hem alçalmak hem yavaşlamak zorundaydı ve gazın
+rölantiye inmesi beklenen şeydi. Kurul, yaklaşmanın bu biçimde verilmesinin autothrottle'ın
+yanlış modunu örttüğü sonucuna varır (§5.4.2). İlk 75 saniye boyunca uçağın davranışı
+mürettebatın otomasyondan beklediğiyle örtüşüyordu (§5.7).
+
+Glide slope yakalandıktan sonra sağ otopilot yolu korumak için uçağın burnunu
+giderek kaldırdı; gaz rölantide kaldığı için hız düşmeyi sürdürdü. Bu sırada mürettebat
+iniş kontrol listesiyle meşguldü; kurula göre liste, glide slope'a üstten girmenin
+gerektirdiği ek işlemler yüzünden olağandan geç başlamıştı (§6).
+
+Yaklaşık 460 ft'te stick shaker devreye girdi. Gaz kolları hemen ileri itildi; rapora
+göre bunu büyük olasılıkla ikinci pilot yaptı. Kaptan kumandayı devraldığı sırada, hâlâ
+devrede olan autothrottle, kolları yeniden rölantiye çekti. Autothrottle devreden
+çıkarıldı, ama gaz kolları tam itkiye ancak uyarıdan dokuz saniye sonra itildi (§5.11.1).
+
+Kurulun simülatör denemelerine göre, stick shaker'ın hemen ardından tam itki
+verilseydi durum kurtarılabilirdi; uçak, uyarıdan yaklaşık beş saniye sonrasına kadar
+olağan teknikle kurtarılabiliyordu (§6, Ek M). O süre geçtiğinde uçak, otopilot
+hâlâ devredeyken, 400–450 ft'te stall'a girmişti; Boeing'in test verilerine göre
+stall'a girmiş bir uçağın kurtarılması yaklaşık 500–800 ft irtifa kaybı gerektirir
+(§5.11.1, §6). Kurul aynı yerde, el kitabındaki kurtarma prosedürünün otopilot ve
+autothrottle kullanımı konusunda açık ve yeterli olmadığını da saptar (§6).
+
+| Saat | Yükseklik | Olay |
+|----|----|----|
+| Kalkıştan kısa süre sonra | ~400 ft (tırmanışta) | Sol radyo altimetre hatalı değer vermeye başlar (§2.4) |
+| 10.15–10.22 | Alçalma | İniş takımı uyarısı dört kez çalar; kaptanın göstergesinde −8 ft görünür (§2.4) |
+| 10.22.38 | 2000 ft | Kontrolör 210° başını verir ve yaklaşmaya izin verir (§2.4) |
+| 10.23.43 | 2000 ft | İniş takımı uyarısı yeniden çalar; ardından iniş takımı ve flap 15 seçilir (§2.4) |
+| 10.24.09 | 2000 ft | Localizer sinyali yakalanır; pist eşiğine 5,5 NM, uçak glide slope'un üstünde (§2.4) |
+| Hemen ardından | 2000 ft | V/S modu seçilir; FMA'da autothrottle modu "RETARD" olur, gaz kolları rölantiye gider (§2.4) |
+| 10.24.36 | | Emniyet pilotu radyo altimetre arızasını dile getirir, kaptan onaylar (§2.4) |
+| 10.24.46 | ~1300 ft | Glide slope yakalanır (§2.4) |
+| 10.25.10 | ~900 ft | Flap 40 seçilir; ardından hedef hız 144 knot yapılır (§2.4) |
+| 10.25.23 | ~750 ft | Hız, seçilen 144 knot'ın altına iner (§2.4) |
+| 10.25.47 | ~460 ft | Stick shaker devreye girer; gaz kolları ileri itilir, autothrottle geri çeker; kaptan kumandayı alır, hız 107 knot (§2.4) |
+| 10.25.50 | | Autothrottle devreden çıkarılır; gaz kolları rölantide (§2.4) |
+| 10.25.51 | 420 ft | Otopilot devreden çıkarılır (§2.4) |
+| 10.25.56 | | Gaz kolları tam itkiye itilir (§2.4) |
+| 10.26.02 | | Uçuş veri kaydedicisinin (flight data recorder) kaydı sona erer (§2.4) |
+
+## Sistem nasıl çalışıyordu?
+
+Boeing 737-800'de birbirinden bağımsız iki radyo altimetre sistemi vardır; her birinin
+kendi antenleri ve bilgisayarı bulunur (§5.2.1). Radyo altimetre bilgisayarı ölçtüğü
+yüksekliği veri yoluna tek başına koymaz; yanına verinin kullanılabilir olup olmadığını
+söyleyen bir geçerlilik göstergesi ekler. Bu gösterge ARINC 429 kelimesinin SSM
+(Sign/Status Matrix) alanında taşınır. Rapor üç durumunu anar (§5.2.1, Ek Q):
+
+| SSM durumu | Radyo altimetre bilgisayarının söylediği | Yüksekliği kullanan sistem |
+|----|----|----|
+| Normal Operation (raporda "normal") | Kendimde hata görmüyorum | Değeri kullanır |
+| Failure Warning ("fail warn") | Arıza saptadım, bu değer güvenilmez | Değeri kullanmaz |
+| No Computed Data ("non computed data") | Sağlamım ama ölçemiyorum (örneğin uçak ölçüm aralığının üstünde) | Değeri kullanmaz |
+
+Yüksekliği kullanan sistemler veriyi farklı kaynaklardan alıyordu. Autothrottle *esas
+olarak sol* radyo altimetreyi kullanıyor, sağ sisteme yalnızca sol sistem Failure Warning
+verirse geçiyordu (§2.2.1, §5.4.1). Sağ uçuş kontrol bilgisayarı (flight control
+computer), yani o uçuşta devrede olan otopilot ise sağ radyo altimetreyi kullanıyordu
+(§5.4.1). Aşağıdaki şemada kesikli ok, yalnızca sol sistem kendini arızalı bildirdiğinde
+kullanılan yedek yolu gösterir.
+
+```mermaid
+flowchart TD
+    RAL["Sol radyo<br/>altimetre<br/>−8 ft, 'normal'"]
+    RAR["Sağ radyo<br/>altimetre<br/>doğru değer"]
+    AT["Autothrottle"]
+    AP["Sağ<br/>otopilot"]
+    T["Gaz kolları<br/>rölantiye"]
+    P["Glide slope'u<br/>koru: burnu<br/>kaldır"]
+
+    RAL -- "birincil" --> AT
+    RAR -. "yedek" .-> AT
+    RAR --> AP
+    AT --> T
+    AP --> P
+```
+
+Autothrottle'ın retard flare modu, inişin son anında, tam piste değmeden önce gaz
+kollarını rölantiye çeker; FMA'da "RETARD" yazısıyla görünür. Rapor modun etkinleşmesi için
+dört koşul sayar (§2.2.4). Kaza uçuşunda dördü de sağlanmıştı:
+
+| Koşul | Kaza uçuşunda |
+|----|----|
+| Radyo yüksekliği (radio height) 27 ft'ten az | Sol sistem −8 ft bildiriyordu (§5.2.2) |
+| Flap açısı 12,5 dereceden fazla | Flap 15, 10.23.43'teki uyarının hemen ardından seçildi (§2.4) |
+| Autothrottle bir hız modunda | Hız modundaydı (§2.4) |
+| Uçak seçili bir irtifaya tırmanmıyor ya da alçalmıyor, seçili bir irtifayı da tutmuyor | V/S modu seçilip 2000 ft bırakıldığında "RETARD" belirdi (§2.4, §5.7) |
+
+Mod etkinken pilot gaz kollarını ileri itebilir, ama autothrottle devreden çıkarılmadıkça
+kollar bırakıldığında geri çekilir (§2.2.4). Rapor
+havada moddan çıkmanın dört yolunu sayar: autothrottle'ı devreden çıkarmak, pas geçme
+düğmesine basmak, sol radyo yüksekliğinin 27 ft'in üstüne çıkması ya da sol bilgisayarın
+kendini hizmet dışı bildirip sağ sisteme geçilmesi. Stick shaker devreye girene kadar
+bunların hiçbiri gerçekleşmedi (Ek Q).
+
+Sol radyo altimetrenin verdiği −8 ft, sistemin tasarım aralığının içinde bir değerdi;
+gerçekte ise böyle bir yükseklik oluşamaz, yerde bile geçerli değerler −2 ile −6 ft
+arasındadır (§5.2.1, §5.2.2). Sol bilgisayar bu değeri Normal Operation olarak bildirdi
+(§5.2.2), dolayısıyla sağ sisteme geçiş olmadı (§5.4.2). Hatalı değerin neden oluştuğu
+bulunamadı: kazada hasar görmeyen parçalarla yapılan testlerde sistem düzgün çalıştı ve
+kurul tek bir kök neden saptayamadı (§5.2.6).
+
+## Yazılımın rolü
+
+Bu bölümün ilk yarısı kurulun testlerini aktarır; kod örneği ve onu izleyen değerlendirme
+sitenin çözümlemesidir.
+
+### Kurulun testleri ne gösterdi?
+
+Kurul, kaza uçağındaki yazılım sürümünü (Smiths yapımı autothrottle, sürüm 54) üretim
+eşdeğeri donanım üzerinde denedi. 27 ft'in altında ve Normal Operation işaretli bir
+yükseklik verildiğinde retard flare modu etkinleşti; aynı değer No Computed Data
+işaretiyle verildiğinde etkinleşmedi. Rapor iki davranışı da tasarıma uygun bulur (§5.2.7,
+Ek Q).
+
+Aynı deney, kaza uçuşundaki işareti de ortaya koydu. Geçerlilik göstergesi uçuş veri
+kaydedicisine yazılmaz; kurul, sol sistemin −8 ft'i Normal Operation diye bildirdiğini
+kayıttan okuyamadı. Mod yalnızca bu işaretle etkinleştiğine göre, en azından bazı
+değerlerin öyle bildirilmiş olması gerektiği sonucuna vardı (Ek Q).
+
+"Tasarıma uygun" bulgusu kurulun tasarım hakkındaki yargısını değiştirmez. Rapor
+autothrottle'ın tasarımını emniyetsiz diye niteler (§5.2.5); sol sisteme öncelik verilmesini de
+bilgiyi sol koltuktaki pilota göre önceliklendiren ilk Boeing 737 tasarımının kalıntısı
+sayar (§5.4.1).
+
+İki radyo yüksekliğini birbirine karşı sınayan bir mantık kazadan önce yazılmıştı, ama
+öteki ürün ailesinde. Boeing 737'nin bu kuşağı 2003'e kadar Smiths autothrottle'ıyla,
+sonrasında autothrottle'ı da içeren Rockwell Collins sistemiyle üretildi. Karşılaştırıcı
+(comparator) ikinci aileye bir yazılım güncellemesiyle eklendi ve 2006'dan itibaren yeni
+uçaklara kuruldu: sol ve sağ değer arasındaki fark 20 ft'i aşıyorsa retard flare modu
+etkinleşemiyordu. Hiçbir otorite güncellemeyi zorunlu kılmadı. Kaza uçağının da aralarında
+bulunduğu yaklaşık 1200 Smiths'li uçak ise onu kullanamıyordu, çünkü iki üreticinin
+yazılımı birbirinin yerine geçmiyordu (§5.2.7).
+
+Kurulun deneyleri karşılaştırıcılı ailenin de sorunsuz olmadığını gösterdi. Rockwell
+Collins yazılımı, kullanılmaması gereken No Computed Data işaretli yükseklikle de
+retard flare moduna girebiliyordu; tasarım amacına aykırı bu davranış sertifikalı sürümde
+duruyordu ve kurul onu emniyetsiz durum sayar. Karşılaştırıcı da her senaryoda koruma
+sağlamadı: iki otopilotun birlikte devrede olduğu bir deneyde, iki değer farklıyken
+mod yine etkinleşti (§5.2.7, Ek Q).
+
+Autothrottle ve uçuş kontrol bilgisayarı için sekiz sertifikalı yazılım sürümü vardı.
+Kurul bunları temsil eden üç yapılandırmayı sınadı ve hepsinin hatalı yükseklik verisine
+aynı tepkiyi vermediğini gördü. Bunu, özellikle aynı havayolu farklı tepki veren sürümleri
+birlikte kullanıyor ve pilotlar bundan haberdar edilmiyorsa istenmeyen bir durum sayar
+(§5.2.7, Ek Q).
+
+### Sitenin çözümlemesi
+
+Moda giriş mantığı, raporun sözlü tarifinden yola çıkarak şöyle özetlenebilir:
+
+```c
+/* Temsilî koddur: raporun §2.2.1, §2.2.4 ve Ek Q'da Smiths autothrottle'ı için
+   verdiği tarifi özetler. Yalnızca moda giriş koşulunu gösterir; moddan çıkış ayrı
+   koşullara bağlıdır ve burada yer almaz. Gerçek autothrottle yazılımı değildir. */
+typedef enum { SSM_NORMAL, SSM_FAILURE_WARNING, SSM_NO_COMPUTED_DATA } Ssm;
+
+typedef struct {
+    float yukseklik_ft;
+    Ssm   ssm;
+} RadyoYukseklik;
+
+bool retard_flare_girisi(RadyoYukseklik sol, RadyoYukseklik sag,
+                         float flap_derece, bool hiz_modunda, bool irtifa_modunda)
+{
+    /* Rapor sağ sisteme geçişi Failure Warning için tarif eder. Sol sistem
+       No Computed Data bildirdiğinde hangi kaynağın kullanıldığını yazmaz;
+       burada sol sistemde kalındığı varsayılmıştır. */
+    RadyoYukseklik ra = (sol.ssm == SSM_FAILURE_WARNING) ? sag : sol;
+
+    return ra.ssm == SSM_NORMAL
+        && ra.yukseklik_ft < 27.0f
+        && flap_derece > 12.5f
+        && hiz_modunda
+        && !irtifa_modunda;
+}
+```
+
+Bu örnekte karar beş koşulun birleşimidir: raporun saydığı dört koşul ve yükseklik
+verisinin Normal Operation işaretli olması. Koşullardan yalnızca radyo yüksekliği uçağın
+piste değmek üzere olduğunu ayırt eder; ötekiler son yaklaşmada, flap açılıp seçili irtifa
+bırakıldığında sağlanır. Kaza uçuşunda da −8 ft bir süredir geliyorken mod, V/S modu
+seçildiği anda etkinleşti.
+
+<AracKarti
+  yol="/araclar/dogrulama/mcdc-test-seti"
+  ek={mcdcIfadesi('ssm_normal && ra_ft < 27 && flap > 12.5 && hiz_modu && !irtifa_modu')}>
+  Bu sayfadaki retard flare kararıyla açılır: beş koşulun her birinin kararı tek başına nasıl
+  değiştirdiğini ve bunu gösteren en küçük test setini gösterir.
+</AracKarti>
+
+Kurulun testlerinde kaza uçağındaki autothrottle yazılımı tasarlandığı gibi davrandı;
+yukarıdaki mantık da raporda tarif edilen kuralı uygular. Bu yüzden bu uçakta aranacak şey
+bir kodlama hatası değil, kuralın dayandığı varsayımdır: *Normal Operation işaretli veri
+doğrudur.* Sensör kendi arızasını saptayamadığında bu varsayım çöker.
+
+Onu sınayacak ikinci bilgi ise autothrottle'ın kendi girişindeydi. Sağ radyo altimetrenin
+verisi yedek kaynak olarak zaten geliyordu ve doğruydu; otopilot o veriyle uçuyordu.
+Mantık bu veriye yalnızca sol sistem Failure Warning verdiğinde bakıyor, iki değeri
+birbiriyle karşılaştırmıyordu. Eksik olan bir kablo ya da sensör değil, eldeki girdiyi
+kullanan bir gereksinimdi. Sonuçta aynı uçağın iki otomatik işlevi çelişen iki sonuca
+vardı: autothrottle iniş anındaymış gibi davranırken otopilot glide slope'u
+izliyordu.
+
+Modun giriş ve çıkış koşulları da simetrik değildi. Öteki koşullar sağlanmışken girmek
+için tek kaynaktan gelen birkaç değer yetiyordu; çıkmak ise pilotun müdahalesine ya da aynı
+kaynağın değerinin değişmesine bağlıydı.
+
+## Raporun bulguları
+
+Kurulun ana sonucu (§6) tek bir neden göstermez; üç tarafı art arda dizer. Sistem
+tarafında, sol radyo altimetrenin −8 ft'lik değeri autothrottle'ı iniş anına özgü moda
+soktu. Yaklaşma tarafında, uçağın 5,5 NM'de ve glide slope'un üstünde hizalanması hem bu
+mod geçişini gözden sakladı hem mürettebata ek iş çıkardı. Mürettebat tarafında, 1000 ft'te
+stabilize olmayan yaklaşma pas geçilerek kesilmedi, azalan hız ve yükselen burun stick
+shaker'a kadar görülmedi, uyarıdan sonraki kurtarma da prosedüre uygun yapılmadı.
+
+Raporun başındaki değerlendirme bölümü buna bir ölçek ekler: kazaya zemin hazırlayan
+koşullar tek tek, hatta birkaçı bir arada, dünyanın bir yerinde her gün yaşanır; bu uçuşu
+ayıran, hepsinin aynı yaklaşmanın son dakikasında üst üste binmesidir (rapor, s. 10).
+
+| Alan | Kurulun tespiti |
+|----|----|
+| Radyo altimetre | Boeing 737-800'lerde hatalı radyo yüksekliği, aralarında Türk Hava Yolları'nın da bulunduğu birkaç havayolunda yıllardır görülüyordu; Boeing ve ABD Federal Havacılık İdaresi (FAA) durumu biliyordu. Türk Hava Yolları konuyu 2001'den itibaren Boeing'e taşımıştı; kurula göre çözümde asıl sorumluluk uçağın tasarımcısı ve üreticisindeydi. Bu havayolları sorunu uçuş emniyeti tehlikesi değil teknik sorun saydı, pilotlar bilgilendirilmedi; uygulanan bakım prosedürleri de sorunu gidermeye yetmedi (§5.2.3, §6; rapor, s. 8) |
+| Üreticinin değerlendirmesi | 2003'te bir havayolunda, 2100 ft ve 1200 ft'te negatif yükseklik değeriyle retard flare moduna geçilen iki olay, 2004'te Boeing'in emniyet gözden geçirme heyetinde (Safety Review Board) görüşüldü. Boeing istatistiksel analiz ve simülatör denemelerinin ardından konuyu emniyet sorunu saymadı. Kurulun saptayabildiği kadarıyla bu sonuç, böyle bir olayın 500 ft'in altında yaşanma olasılığının çok düşük olduğu değerlendirmesine dayanıyordu; Boeing ayrıca mürettebata sunulan uyarı ve göstergeleri zamanında müdahale için yeterli buluyordu. Kurul bildirim sayılarının tek başına küçük olduğunu kabul eder; yine de Boeing'in riski görebileceği ve bütün kullanıcıları uyarması gerektiği sonucuna varır (§5.2.5; rapor, s. 9) |
+| Sertifikasyon | Radyo altimetre sisteminin bütün olarak arıza oranı hesaplanırken bilgisayar, antenler ve kablolar arasındaki olası etkileşim hesaba katılmamıştı. Bileşenlerin her biri ise yürürlükteki standarda göre sertifikalıydı ve bildirilen olaylardan hesaplanan oranlar sertifikasyondaki düzeyin altında kalıyordu. Kurul, yalnızca belirli bir uçuş evresinde ortaya çıkan risklerin toplam uçuş süresi yerine o evrenin süresine göre hesaplanmasının yararlı olabileceğini belirtir (§5.15.1, §6) |
+| Bildirim | Kaza uçağının kayıtlarında on ayda, 1143 uçuşta 148 hatalı radyo yüksekliği vardı; bunların küçük bir bölümü teknik kayda geçmişti. Kazadan önceki iki günde aynı uçakta retard flare modunun etkinleştiği iki olay yaşanmış, mürettebat müdahale etmişti; arıza yerde yinelenemediği ya da dönüş uçuşunda görülmediği için olaylar kayda geçirilmedi. Eksik bildirim bu havayoluna özgü değildi ve kurula göre üreticinin riski değerlendirmesini de zayıflatıyordu (§5.2.4, Ek N) |
+| Havayolunun emniyet programı | Türk Hava Yolları'nın kurallara uygun bir kaza önleme ve uçuş emniyeti programı vardı. Buna karşın 2008'de kokpit ekiplerinden gelen 550 emniyet raporunun hiçbiri radyo altimetre sorunlarıyla, yersiz iniş takımı uyarılarıyla ya da yaklaşmada görülen "RETARD" göstergesiyle ilgili değildi. Kurul programda riskleri belirleyip yöneten bir düzen bulamadığını belirtir; havayolu taslağa yazdığı görüşte bu tespite katılmadı (§6; rapor, s. 11; Ek B) |
+| Hava trafik kontrolü | Uçak, pist eşiğine 5–8 NM arasında, bu kısa hizalama mürettebata önceden bildirilmeden ve 2000 ft'in altına alçalma talimatı verilmeden hizalandı. Bu, hava trafik kontrol kuruluşunun kendi kurallarına uymuyordu; aynı pistteki yaklaşmaların yarısından fazlası böyle veriliyordu (§6). Kurul, koşullarına uyulduğunda bu tür bir yaklaşmanın kendiliğinden emniyetsiz olmadığını da not eder (rapor, s. 7) |
+| Mürettebat ve eğitim | Mürettebatın elinde sol radyo altimetre ile autothrottle arasındaki ilişkiye dair bilgi yoktu; yanlış moda işaret eden tek gösterge "RETARD" yazısıydı ve kurula göre riski doğru değerlendirmeleri beklenemezdi. Kurulun öteki tespitleri: yaklaşma 1000 ft'te stabilize olmadığı hâlde sürdürüldü; herkes iniş kontrol listesiyle uğraşırken hızı izleyen olmadı, emniyet pilotu düzeni etkili çalışmadı; FMA'daki değişikliklerin sesli okunması konusunda havayolunun pilotları arasında birlik yoktu; kurtarma prosedürü gereği gibi uygulanmadı. Yinelenen eğitimlerde stall'dan kurtarma zorunlu değildi ve el kitabındaki prosedür yeterince açık değildi (§6) |
+| Gözetim | Hollanda'da denetim kurumu, hava trafik kontrol kuruluşunun iç kurallarının uluslararası kurallarla uyumunu ve kontrolörlerin bu kurallara uyup uymadığını denetlemiyordu. Havayoluna uygulanan Avrupa eğitim kuralları stall'dan kurtarma eğitimini yalnızca tip eğitiminde istiyordu; kurul bunu yetersiz bulur (§6) |
+
+Kurul on bir tavsiyede bulundu (§7). Üçü doğrudan sisteme yöneliktir: Boeing'den radyo
+altimetre sistemini daha güvenilir kılması istendi; FAA ile Avrupa Havacılık Emniyeti
+Ajansı'ndan (EASA), hatalı radyo yüksekliğinin autothrottle'da ve uçuş yönetim
+bilgisayarında yol açtığı istenmeyen tepkinin değerlendirilmesini ve bu sistemlerin
+tasarım spesifikasyonuna uygun biçimde iyileştirilmesini sağlamaları beklendi; üçüne birlikte
+de sesli bir düşük hız uyarısını değerlendirmeleri, etkili bulunursa zorunlu kılmaları
+tavsiye edildi. Öteki sekiz tavsiye kurtarma prosedürünün gözden geçirilmesi, stall
+eğitimi, olay bildirimi, havayolunun emniyet programı, yaklaşma prosedürleri ve bunların
+gözetimiyle ilgilidir.
+
+### Taraflar neye itiraz etti?
+
+Rapor taslağı ilgili taraflara gönderildi; görüşleri ve kurulun yanıtları raporun Ek B
+bölümünde yayımlandı. Aşağıda bu sayfanın konusuyla en ilgili üç itiraz özetlenir; liste
+tam değildir.
+
+- **Fransız soruşturma makamı (BEA) ve radyo altimetre bilgisayarının üreticisi Thales.**
+  İtiraz tek bir sözcüğe yönelikti: taslağın −8 ft için kullandığı "hatalı" nitelemesi.
+  Onlara göre bilgisayarın ölçüm aralığı −20 ft'ten 2500 ft'e uzanır ve −8 ft bunun
+  içindedir; bilgisayarın, aralık içindeki bir ölçümün gerçek yüksekliği yansıtıp
+  yansıtmadığını sınayacağı başka bir kaynağı da yoktur. Bu sınama, değeri kullanan
+  sistemlerin işidir. Kurul −8 ft'in aralık içinde olduğunu rapora ekledi ve "hatalı"
+  sözcüğünü uçağın gerçek yüksekliğiyle örtüşmeyen ölçüm anlamında kullandığını açıkladı.
+  Karşılaştırma konusundaki yanıtı ise kısadır: bu soruşturmada, radyo yüksekliği
+  kullanılırken başka kaynaklarla karşılaştırma yapılmasının gerektiği saptanmadı (Ek B,
+  BEA ve Thales yorumu 2, 6, 7 ve 14).
+- **ABD ekibi (Ulusal Ulaştırma Emniyeti Kurulu [NTSB], FAA ve Boeing).** Taslaktaki,
+  radyo altimetre sisteminin sertifikasyon kurallarını karşılamadığı yargısına katılmadı.
+  Dayanağı şuydu: hız kaybı mürettebata zamanında ve açık biçimde gösteriliyordu, gereken
+  tepki de olağan pilotluk becerisiydi. Ekip aynı yorumda kurulun eleştirisini kısmen
+  doğruladı: ilk güvenilirlik analizi yalnızca bilgisayarın iç arızalarına bakmış, anten
+  ve kablo arızalarını hesaba katmamış, bu yüzden güvenilirliği olduğundan yüksek
+  göstermişti; sonraki analizde oran yine de kuralların istediği sınırın altında kalıyordu.
+  Autothrottle'da değişiklik yapılması gerektiğine katıldı. Nihai raporda itiraz edilen
+  yargı yer almaz; rapor bileşenlerin yürürlükteki standartlara göre sertifikalandırıldığını
+  belirtir (Ek B, ABD ekibi yorumu 10; §5.15.1, §6). Aynı ekip, taslağın eğitime, kokpit içi
+  iletişime ve havayolunun emniyet yönetimine yeterince yer vermediğini de ileri sürdü
+  (yorum 4 ve 9).
+- **Hollanda hava trafik kontrol kuruluşu (LVNL).** Uçuşun emniyetle yürütülmesinde son
+  sorumluluğun kaptanda olduğunu, taslağın hava trafik kontrolünün sorumluluğunu eksik
+  aktardığını savundu (Ek B, LVNL yorumu 5). Kurul metni değiştirdi, ama uçağın kuruluşun
+  kendi kurallarına aykırı biçimde hizalandığı tespitini korudu (§6).
+
+Türk Hava Yolları ise raporun yayımlandığı gün yaptığı
+[açıklamada](https://kap.org.tr/tr/api/file/download/33E834367B84023CE0530A4A622B5826)
+raporda katılmadığı tespitler bulunduğunu bildirdi ve en önemli iki itirazını saydı.
+Birincisi stabilize yaklaşmayla ilgilidir: havayoluna göre yaklaşmanın stabilize olup
+olmaması kazanın oluşumunda etken değildir. İkincisi, mürettebatın stall uyarısından
+sonra uçağı kurtarabileceği tespitine yöneliktir: havayoluna göre mürettebat anında
+müdahale etmiş, autothrottle, kolları beklenmedik biçimde geri çekmiş, gaz ikinci kez
+açıldığında yükseklik yetmemiştir. Kurulun bu konudaki dayanağı yukarıda anılan simülatör
+denemeleridir (Ek M).
+
+## Kazadan sonra
+
+### Soruşturma sürerken
+
+Boeing'in emniyet gözden geçirme heyeti, kazadan beş gün sonra, 2 Mart 2009'da konuyu
+emniyet sorunu olarak sınıflandırdı. 4 Mart'ta bütün Boeing 737 işleticilerine bir
+bildirim, 19 Mart'ta ise mürettebatın temel uçuş göstergelerini ve FMA'yı
+dikkatle izlemesini isteyen bir teknik bülten gönderildi; EASA 30 Nisan'da bu tavsiyeyi
+yineleyen bir emniyet bilgi bülteni yayımladı. Temmuz 2009'da Boeing, karşılaştırıcılı
+yazılım sürümleri için bir servis bülteni hazırlandığını ve aynı karşılaştırmanın Smiths
+autothrottle'ına eklenip eklenemeyeceğinin araştırıldığını bildirdi. Ekim 2009'da, uçuş
+öncesinde radyo altimetresi çalışmayan uçakta yaklaşma ve inişte autothrottle'ın
+kullanılmaması kuralı ana asgari teçhizat listesine girdi; Aralık 2009'da FAA, otomatik
+uçuşta mürettebatın izleme görevini konu alan ve hatalı radyo yüksekliğinin etkilerini de
+içeren eğitim senaryolarını öne çıkaran bir ek yayımladı (§5.17).
+
+Türk Hava Yolları pilotlarını bilgilendirdi, yinelenen eğitimlere stall'dan kurtarmayı
+ekledi ve stabilize olmayan yaklaşmaları uçuş verisinden daha etkili izlemek üzere
+yayımladığı bültenle 500 ft ölçütünü 1000 ft'e çekti (§5.17); uçuş verisi izleme düzeni o
+güne dek bu yaklaşmaları 500 ft'te saptıyordu (§5.14.1). Kaza sırasında havayolunun
+prosedürü, o günkü gibi aletli uçuş koşullarında zaten 1000 ft'te stabilize olmayı
+istiyordu (§5.8).
+
+Kazadan sonraki aylarda Hollanda Emniyet Kurulu'na aynı mekanizmayla yaşanan dört olay
+daha bildirildi (Sidney, Amsterdam, Calgary ve Salzburg); üçünde retard flare modu yaklaşık
+150 ft yükseklikte etkinleşti. Dördünde de pilotlar on saniye içinde gaz kollarına elle
+müdahale etti ve hız seçilen değerin en çok 4 knot altına indi (Ek N).
+
+### Rapor yayımlandıktan sonra
+
+Düzeltici işlemler iki adımda, uçuşa elverişlilik direktifleriyle (airworthiness
+directive, AD) zorunlu kılındı:
+
+- **2012:** FAA'nın [AD 2012-21-08](https://www.federalregister.gov/documents/2012/10/23/2012-25782/airworthiness-directives-the-boeing-company-airplanes)
+  sayılı direktifi, Rockwell Collins sistemli uçaklarda uçuş kontrol bilgisayarı
+  yazılımının denetlenmesini ve gerekirse yeni sürümün kurulmasını istedi. Gerekçe, tek bir
+  radyo altimetre kanalından gelen ve fark edilmeyen hatalı çıktının, yaklaşmada
+  autothrottle'ın gazı vaktinden önce kesmesine yol açtığına dair bildirimlerdi.
+- **2014:** EASA'nın [AD 2014-0093](https://ad.easa.europa.eu/ad/2014-0093R1) (22 Nisan)
+  ve FAA'nın [AD 2014-16-14](https://www.federalregister.gov/documents/2014/08/19/2014-19014/airworthiness-directives-the-boeing-company-airplanes)
+  (19 Ağustos) sayılı direktifleri, GE Aviation (eski adıyla Smiths) yapımı autothrottle
+  bilgisayarlarının yeni yazılımı taşıyan yeni ya da yeniden işlenmiş bir birimle
+  değiştirilmesini istedi. EASA
+  metni, bildirilen olaylardan en az birinin kazayla sonuçlandığını ve kaza uçağında bu
+  donanımın bulunduğunu belirtir; ona göre yeni yazılım, hatalı ama geçerli işaretli tek
+  bir radyo yüksekliği sinyalinin autothrottle'ın itkiyi azaltmasına yol açmasını önler. FAA
+  metinleri kazadan söz etmez, gerekçe olarak yalnızca bildirimleri anar. Tanınan süre
+  EASA'da 18 ya da 36 ay, FAA'da 36 aydı.
+
+21 Ocak 2020'de kurul, soruşturma sırasında bir dış uzmana hazırlatılan ve o güne dek
+yayımlanmamış olan insan faktörleri incelemesini
+[yayımladı](https://onderzoeksraad.nl/en/turkish-airlines-report-prof-dekker/). Aynı gün,
+soruşturmayla ilgili basın haberleri üzerine yaptığı
+[açıklamada](https://onderzoeksraad.nl/en/reaction-dutch-safety-board-on-media-reports-investigation-crash/)
+işini tam bağımsızlık içinde yaptığını; 2010 raporunun, uçaktaki sistemlerin arızası ve
+Boeing'in önceki uyarılara verdiği karşılık nedeniyle kazadaki asıl sorumluluğun Boeing'de
+olduğunu açıkça ortaya koyduğunu; pilotların da bu sistem kusurlarını düzeltmek için kalan
+olanakları kullanmadığını belirtti. İncelemenin yazarının insan hatasına bakışı için
+kütüphanedeki
+[The Field Guide to Understanding 'Human Error'](/kutuphane/emniyet-muhendisligi/dekker-field-guide-human-error)
+sayfasına bakılabilir.
+
+## Hangi savunma katmanı eksikti?
+
+:::note[Bu bölüm sitenin yorumudur]
+
+Aşağıdaki eşleştirme raporda yer almaz. Raporun bulgularını bugünkü geliştirme
+süreçlerinin diliyle okuma denemesidir ve sonradan bakmanın kolaylığını taşır. Tablo
+yalnızca geliştirme, sertifikasyon ve hizmetteki filonun izlenmesiyle ilgili katmanları
+ele alır. Kurulun emniyet bariyeri olarak andığı standart operasyon prosedürleri (başta
+stabilize yaklaşma ölçütü) ile raporun ele aldığı öteki operasyonel konular (hızın ve FMA'nın
+izlenmesi, eğitim, hava trafik kontrol prosedürleri) "Raporun bulguları" bölümündedir ve bu
+tablo onların yerine geçmez.
+
+:::
+
+| Savunma katmanı | Bu vakada | Kitapta |
+|----|----|----|
+| Arayüz tanımı: "geçerli"nin anlamı ve makullük denetiminin (reasonableness check) sahibi | Aralık içinde ve Normal Operation işaretli, ama gerçekte oluşamayacak bir değer (2000 ft'te −8 ft) sorgulanmadan kullanıldı; soruşturma, değeri başka bir kaynakla sınamayı isteyen bir gereksinime rastlamadı | [Tahsis ve yazılımın sınırları](/kitap/baglam/sistem-baglaminda-yazilim#tahsis-ve-yazılımın-sınırları); [Tek bir giriş sinyalinin arayüz tanımı](/kitap/baglam/sistem-baglaminda-yazilim#örnek-tek-bir-giriş-sinyalinin-arayüz-tanımı) |
+| Mimari: eldeki ikinci kaynakla karşılaştırma | Sağ radyo altimetrenin verisi autothrottle'ın girişinde yedek olarak vardı, ama gazı rölantiye alan mod geçişi tek kaynağa dayandı | [Uçtan uca örnek: yanıltıcı hava hızı göstergesi](/kitap/baglam/sistem-emniyet-degerlendirmesi-baglaminda-yazilim#uçtan-uca-örnek-yanıltıcı-hava-hızı-göstergesi) |
+| Mod mantığı: giriş ve çıkış koşulları | Moda tek kaynaktan gelen birkaç değerle girildi; çıkış pilotun müdahalesine ya da aynı kaynağın değişmesine bağlıydı | [Mimari: bileşenler, arayüzler ve durumlar](/kitap/do178c-ile-gelistirme/yazilim-tasarimi#mimari-bileşenler-arayüzler-ve-durumlar) |
+| Emniyet değerlendirmesinin varsayımları | Hatalı yüksekliğin gazı kesmesi, olayın seyrek olduğu, kurulun saptayabildiği kadarıyla 500 ft'in altında olasılığının çok düşük görüldüğü ve mürettebatın uyarıları görüp zamanında düzelteceği varsayımlarıyla emniyet sorunu sayılmadı; arıza oranı uçuş evresinin değil bütün uçuşun süresiyle hesaplandı | [Emniyet değerlendirmesi ne üretir?](/kitap/baglam/sistem-emniyet-degerlendirmesi-baglaminda-yazilim#emniyet-değerlendirmesi-ne-üretir) |
+| Geçersiz işaretli veriyle test | Kaza zincirinin parçası değildir: kurulun testlerinde, kaza uçağında bulunmayan öteki yazılım ailesinin No Computed Data işaretli değeri kullandığı ve bunun sertifikalı sürümde durduğu görüldü | [Testin rolü](/kitap/do178c-ile-gelistirme/yazilim-dogrulama#testin-rolü) |
+| Hizmetteki filodan gelen veri | Kaza uçağının kayıtlarındaki 148 hatalı değerin küçük bir bölümü teknik kayda geçti; son iki gündeki iki gaz kesme olayı hiç yazılmadı. Üreticiye ulaşan bildirimler ve 2003'teki iki olay da emniyet sorunu olarak sınıflanmadı | [Ek D: Problem kayıtları](/kitap/ekler/ek-d-servis-gecmisi-sorulari#problem-kayıtları) (ek bu soruları servis geçmişinden kredi istenirken sorar; aynı sorular hizmetteki filo için de geçerlidir) |
+| Düzeltmenin filoya yayılması | Karşılaştırıcı bir ürün ailesinde vardı, zorunlu değildi ve ötekine taşınamadı; aynı havayolunun filosunda karşılaştırıcılı ve karşılaştırıcısız uçaklar birlikte uçuyordu. Kaza uçağındaki donanım için zorunlu değişiklik 2014'te yayımlandı | [Değişiklik etki analizi](/kitap/do178c-ile-gelistirme/yazilim-konfigurasyon-yonetimi#değişiklik-etki-analizi) |
+
+Bu katmanların çoğu yazılım sürecinin dışındadır. İlk dördü sistem geliştirme ve emniyet
+değerlendirme sürecine, beşincisi yazılım doğrulamasına, son ikisi hizmetteki filonun
+izlenmesine aittir. DO-178C bunlardan yalnızca beşincisini doğrudan düzenler; ötekiler
+yazılım ekibine girdi olarak gelir.
+
+Radyo altimetre üreticisiyle kurul arasındaki alışveriş, vakanın yazılım açısından özeti
+gibidir. Bilgisayarın üreticisi için "geçerli", alınan sinyalin ölçütleri karşılaması ve
+değerin tanımlı aralıkta olması demektir. Değeri kullanan mantık ise "geçerli" işaretini,
+değerin doğru olduğu varsayımıyla kullanmıştır. Kurulun yanıtına göre soruşturmada, ikisi
+arasındaki boşluğu kapatacak bir karşılaştırma zorunluluğuna rastlanmamıştır.
+
+Yazılım mühendisi için çıkan sonuç şudur: tasarlandığı gibi çalışan bir yazılım, o tasarım
+sensörün kendi beyanına koşulsuz güveniyorsa emniyetsiz bir sisteme hizmet edebilir.
+"Geçerli" işareti verinin doğru olduğunu değil, kaynağın kendinde bir hata görmediğini
+söyler. Aradaki farkı kapatacak karşılaştırma, makullük denetimi ya da mürettebata açık
+bir uyarı, yazılım ekibinin kendi başına ekleyebileceği şeyler değildir; emniyet analizinin
+bilmediği bir davranış olurlar. Ama ekip seyirci de değildir: gereksinimde böyle bir
+boşluk gördüğünde bunu sistem sürecine bildirmek, önerdiği her denetimi de
+[türetilmiş gereksinim](/kitap/do178c-ile-gelistirme/yazilim-gereksinimleri#türetilmiş-gereksinimler)
+(derived requirement) olarak gerekçesiyle sistem ve emniyet ekibine iletmek zorundadır.
+
+Son bir ders gözlemlenebilirlikle ilgilidir. Geçerlilik göstergesi kayda alınmadığı için
+soruşturma, vakanın en önemli olgusunu kayıttan okuyamadı; deneyle çıkarmak zorunda kaldı.
+Kaydedilmeyen arayüz durumu sonradan kanıtlanamaz.
+
+## Kaynaklar
+
+- Dutch Safety Board, *Crashed during approach, Boeing 737-800, near Amsterdam Schiphol
+  Airport, 25 February 2009*, Lahey, Mayıs 2010.
+  [Raporun tam metni (PDF)](https://onderzoeksraad.nl/wp-content/uploads/2023/11/rapport_ta_eng_web.pdf) ·
+  [Soruşturma sayfası](https://onderzoeksraad.nl/en/onderzoek/turkish-airlines-crashed-during-approach-boeing-737-800-amsterdam/)
+- Dutch Safety Board, [Reaction Dutch Safety Board on media reports investigation crash
+  flight TK1951](https://onderzoeksraad.nl/en/reaction-dutch-safety-board-on-media-reports-investigation-crash/),
+  21 Ocak 2020; aynı gün yayımlanan insan faktörleri incelemesi:
+  [Report of the Flight Crew Human Factors Investigation](https://onderzoeksraad.nl/wp-content/uploads/2023/11/human_factors_report_s_dekker.pdf)
+  (2 Temmuz 2009). Bu sayfa incelemenin içeriğini kaynak olarak kullanmaz.
+- FAA, [AD 2012-21-08](https://www.federalregister.gov/documents/2012/10/23/2012-25782/airworthiness-directives-the-boeing-company-airplanes)
+  (23 Ekim 2012) ve
+  [AD 2014-16-14](https://www.federalregister.gov/documents/2014/08/19/2014-19014/airworthiness-directives-the-boeing-company-airplanes)
+  (19 Ağustos 2014).
+- EASA, [AD 2014-0093R1](https://ad.easa.europa.eu/ad/2014-0093R1) (ilk sürüm 22 Nisan 2014).
+- Türk Hava Yolları, [6 Mayıs 2010 tarihli basın açıklaması](https://kap.org.tr/tr/api/file/download/33E834367B84023CE0530A4A622B5826)
+  (Kamuyu Aydınlatma Platformu).
+- ARINC 429 kelimesinin alanları için sitedeki [ARINC 429 yazısı](/blog/arinc-429).

@@ -34,6 +34,7 @@ jobs:
             --no-progress
             'kitap/**/*.mdx'
             'blog/**/*.mdx'
+            'kaza-analizleri/**/*.mdx'
             'kutuphane/**/*.mdx'
             'araclar/**/*.mdx'
             'src/**/*.mdx'

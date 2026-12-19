@@ -158,6 +158,8 @@ h1, h2, h3, h4 {
 
 .navbar__link {
   font-weight: 500;
+  /* İki kelimelik öğe ("Kaza Analizleri") dar masaüstü genişliğinde alt satıra kırılmasın. */
+  white-space: nowrap;
 }
 
 .navbar__link--active {

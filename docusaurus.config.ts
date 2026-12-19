@@ -161,8 +161,8 @@ const config: Config = {
         // lunr-languages Türkçe kök ayırıcısı: "gereksinimlerin" araması "gereksinim"i bulur.
         language: 'tr',
         hashed: true,
-        docsRouteBasePath: ['kitap', 'kutuphane', 'araclar'],
-        docsDir: ['kitap', 'kutuphane', 'araclar'],
+        docsRouteBasePath: ['kitap', 'kaza-analizleri', 'kutuphane', 'araclar'],
+        docsDir: ['kitap', 'kaza-analizleri', 'kutuphane', 'araclar'],
         blogRouteBasePath: 'blog',
         blogDir: 'blog',
         explicitSearchResultPath: true,
@@ -187,6 +187,19 @@ const config: Config = {
     kitapPdf,
     // Sentry için istemci paketlerinin kaynak haritalarını üretir (yalnızca deploy.yml'de).
     ...(SENTRY_KAYNAK_HARITASI ? [sentryKaynakHaritasi] : []),
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'kaza-analizleri',
+        path: 'kaza-analizleri',
+        routeBasePath: 'kaza-analizleri',
+        breadcrumbs: true,
+        sidebarPath: './sidebarsKazaAnalizleri.ts',
+        editUrl: 'https://github.com/Mavrikant/aviyonikyazilim/edit/main/',
+        showLastUpdateTime: true,
+        remarkPlugins: [remarkLcpImage],
+      },
+    ],
     [
       '@docusaurus/plugin-content-docs',
       {
@@ -345,6 +358,13 @@ const config: Config = {
         {to: '/blog', label: 'Blog', position: 'left'},
         {
           type: 'docSidebar',
+          sidebarId: 'kazaAnalizleriSidebar',
+          docsPluginId: 'kaza-analizleri',
+          position: 'left',
+          label: 'Kaza Analizleri',
+        },
+        {
+          type: 'docSidebar',
           sidebarId: 'kutuphaneSidebar',
           docsPluginId: 'kutuphane',
           position: 'left',
@@ -382,6 +402,7 @@ const config: Config = {
           items: [
             {label: 'Kitap', to: '/kitap'},
             {label: 'Blog', to: '/blog'},
+            {label: 'Kaza analizleri', to: '/kaza-analizleri'},
             {label: 'Kütüphane', to: '/kutuphane'},
             {label: 'Araçlar', to: '/araclar'},
             {label: 'Ekler', to: '/kitap/ekler/ek-a-ornek-gecis-kriterleri'},
